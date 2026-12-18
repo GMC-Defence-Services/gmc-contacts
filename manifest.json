@@ -1,0 +1,16 @@
+{
+  "name": "GMC Contacts",
+  "short_name": "GMC Contacts",
+  "description": "Master Contact List Partner e Fornitori GMC Defence",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1e1e1e",
+  "theme_color": "#1e1e1e",
+  "icons": [
+    {
+      "src": "./assets/gmc_crest_light.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

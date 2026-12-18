@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GMC Contacts — Partner & Fornitori</title>
+  <meta name="theme-color" content="#1e1e1e" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/gmc_crest_light.png" />
+  <meta property="og:title" content="GMC Contacts — Partner & Fornitori" />
+  <meta property="og:description" content="Rubrica operativa rapida GMC Defence Services" />
+  <meta property="og:image" content="./assets/gmc_crest_light.png" />
+  <style>
+    :root {
+      --red: #ee001f;
+      --red-dark: #c4001a;
+      --bg: #121212;
+      --surface: #1e1e1e;
+      --surface-2: #282828;
+      --text: #f9f9f9;
+      --muted: #a6a6a6;
+      --border: #333333;
+      --green: #16a34a;
+      --wa: #22c55e;
+      --blue: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header img { height: 28px; width: auto; display: block; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .btn-primary { background: var(--red); border-color: var(--red); }
+    .btn-primary:hover { background: var(--red-dark); }
+    .btn-call { background: var(--surface-2); border-color: #4b5563; }
+    .btn-wa { background: #14532d; border-color: var(--wa); color: #dcfce7; }
+    .btn-mail { background: #1e3a8a; border-color: #3b82f6; color: #dbeafe; }
+    .btn-danger { background: #450a0a; border-color: var(--red); color: #fecaca; }
+    .container { max-width: 780px; margin: 0 auto; padding: 14px 14px 80px; }
+
+    /* Login */
+    #loginView {
+      max-width: 380px;
+      margin: 60px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    #loginView img { height: 34px; margin-bottom: 14px; }
+    #loginView h1 { font-size: 18px; margin: 0 0 6px; }
+    #loginView p { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .error-msg { color: #fca5a5; font-size: 13px; margin-top: 8px; }
+
+    /* Search & Pills */
+    .search-bar {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+    .pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .pill.active { background: var(--red); border-color: var(--red); color: #fff; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toolbar-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Cards */
+    .grid { display: grid; gap: 10px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card.is-blocked {
+      border-color: var(--red);
+      background: linear-gradient(180deg, rgba(238,0,31,0.12) 0%, var(--surface) 55%);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .partner { font-size: 15px; font-weight: 700; line-height: 1.25; }
+    .badges { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .badge-ok { background: #14532d; color: #bbf7d0; }
+    .badge-blocked { background: var(--red); color: #fff; }
+    .badge-cat { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .meta { font-size: 13px; color: #e5e5e5; margin-bottom: 4px; }
+    .submeta { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.35; }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .actions .btn { padding: 10px 6px; font-size: 12px; font-weight: 700; }
+    .actions .btn.disabled { opacity: 0.3; pointer-events: none; }
+    .card-foot {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      gap: 8px;
+    }
+    .card-foot button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .card-foot button:hover { color: var(--text); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .modal h2 { margin: 0 0 14px; font-size: 17px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header id="appHeader" class="hidden">
+    <img src="./assets/gmc_standard_dark.png" alt="GMC Defence" />
+    <div class="header-actions">
+      <button class="btn btn-primary" id="btnNew">+ Nuovo</button>
+      <button class="btn" id="btnLogout">Esci</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LOGIN -->
+    <section id="loginView">
+      <img src="./assets/gmc_standard_dark.png" alt="GMC Defence" />
+      <h1>GMC Contacts</h1>
+      <p>Master Contact List Partner & Fornitori. Accesso riservato.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:11px;">Accedi</button>
+        <div id="loginError" class="error-msg"></div>
+      </form>
+    </section>
+
+    <!-- APP -->
+    <section id="appView" class="hidden">
+      <input type="search" id="searchInput" class="search-bar" placeholder="Cerca partner, referente, telefono, email, area..." />
+      <div class="pills" id="categoryPills"></div>
+      <div class="toolbar">
+        <span id="countLabel">Caricamento...</span>
+        <div class="toolbar-btns">
+          <button class="btn" id="btnImport">Importa JSON</button>
+          <input type="file" id="importFile" accept=".json,application/json" class="hidden" />
+          <button class="btn" id="btnExport">Esporta JSON</button>
+        </div>
+      </div>
+      <div class="grid" id="contactsGrid"></div>
+    </section>
+  </main>
+
+  <!-- MODAL CRUD -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h2 id="modalTitle">Nuovo Contatto</h2>
+      <form id="contactForm">
+        <input type="hidden" id="f_id" />
+        <div class="field">
+          <label>Partner / Fornitore *</label>
+          <input type="text" id="f_partner" required />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Lista / Categoria</label>
+            <input type="text" id="f_lista" placeholder="es. Network SGT" />
+          </div>
+          <div class="field">
+            <label>Stato fornitore</label>
+            <select id="f_stato">
+              <option value="">Non impostato</option>
+              <option value="APPROVATO">APPROVATO</option>
+              <option value="BLOCCATO">BLOCCATO (evidenziato in rosso)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Referente</label>
+            <input type="text" id="f_referente" />
+          </div>
+          <div class="field">
+            <label>Ruolo / Canale</label>
+            <input type="text" id="f_ruolo" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Telefono 1</label>
+            <input type="tel" id="f_tel1" placeholder="+39 3..." />
+          </div>
+          <div class="field">
+            <label>Telefono 2</label>
+            <input type="tel" id="f_tel2" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Email 1</label>
+            <input type="email" id="f_email1" />
+          </div>
+          <div class="field">
+            <label>PEC</label>
+            <input type="email" id="f_pec" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Area geografica</label>
+          <input type="text" id="f_area" />
+        </div>
+        <div class="field">
+          <label>Note</label>
+          <textarea id="f_note" rows="2"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger hidden" id="btnDelete">Elimina</button>
+          <button type="button" class="btn" id="btnCancel">Annulla</button>
+          <button type="submit" class="btn btn-primary">Salva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // SOSTITUISCI CON LA TUA firebaseConfig DI gmc-flash-briefing
+    const firebaseConfig = {
+            apiKey: "AIzaSyCq9ZiemTK1Xfw8VK14Rompuf2iCu_bJcg",
+            authDomain: "gmc-flash-briefing.firebaseapp.com",
+            projectId: "gmc-flash-briefing",
+            storageBucket: "gmc-flash-briefing.firebasestorage.app",
+            messagingSenderId: "978730957450",
+            appId: "1:978730957450:web:7f9a909a0f324a2e848b73",
+            measurementId: "G-MJM4D7C5XN"
+        };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const COL_NAME = "contacts";
+
+    const esc = (s = "") => String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+    const isMobileIT = (phone = "") => {
+      let d = phone.replace(/\D/g, "");
+      if (d.startsWith("0039")) d = d.slice(4);
+      else if (d.startsWith("39") && d.length > 10) d = d.slice(2);
+      return d.startsWith("3") && d.length >= 9;
+    };
+
+    const toWaNum = (phone = "") => {
+      let d = phone.replace(/\D/g, "");
+      if (d.startsWith("00")) d = d.slice(2);
+      if (!d.startsWith("39") && d.startsWith("3") && d.length >= 9) d = "39" + d;
+      return d;
+    };
+
+    const cleanTelHref = (phone = "") => "tel:" + phone.replace(/[^+\d]/g, "");
+
+    const CATEGORIES = [
+      { id: "ALL", label: "Tutti" },
+      { id: "Network Sicurezza Nazionale", label: "Sicurezza Nazionale" },
+      { id: "Network Global Security", label: "Global Security" },
+      { id: "Network SGT", label: "SGT" },
+      { id: "Network CPO/EPO", label: "CPO/EPO" },
+      { id: "Network Forniture [TEC]", label: "Forniture [TEC]" },
+      { id: "OTHER", label: "Altre" }
+    ];
+
+    let allContacts = [];
+    let activeCat = "ALL";
+    let unsubscribe = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    // Auth
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        $("loginView").classList.add("hidden");
+        $("appHeader").classList.remove("hidden");
+        $("appView").classList.remove("hidden");
+        startListener();
+      } else {
+        $("loginView").classList.remove("hidden");
+        $("appHeader").classList.add("hidden");
+        $("appView").classList.add("hidden");
+        if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+      }
+    });
+
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginError").textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPassword").value);
+      } catch (err) {
+        $("loginError").textContent = err.code + " — " + err.message;
+      }
+    });
+
+    $("btnLogout").addEventListener("click", () => signOut(auth));
+
+    function startListener() {
+      if (unsubscribe) unsubscribe();
+      unsubscribe = onSnapshot(collection(db, COL_NAME), (snap) => {
+        allContacts = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.partner || "").localeCompare(b.partner || "", "it"));
+        renderPills();
+        render();
+      }, (err) => {
+        $("countLabel").textContent = "Errore lettura Firestore: " + err.message;
+      });
+    }
+
+    function renderPills() {
+      $("categoryPills").innerHTML = CATEGORIES.map(c =>
+        `<button class="pill ${activeCat === c.id ? "active" : ""}" data-cat="${esc(c.id)}">${esc(c.label)}</button>`
+      ).join("");
+      $("categoryPills").querySelectorAll(".pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCat = btn.dataset.cat;
+          renderPills();
+          render();
+        });
+      });
+    }
+
+    function render() {
+      const q = $("searchInput").value.trim().toLowerCase();
+      const knownCats = new Set(CATEGORIES.filter(c => c.id !== "ALL" && c.id !== "OTHER").map(c => c.id));
+
+      const filtered = allContacts.filter(c => {
+        if (activeCat === "OTHER") {
+          if (knownCats.has(c.lista)) return false;
+        } else if (activeCat !== "ALL") {
+          if (c.lista !== activeCat) return false;
+        }
+        if (!q) return true;
+        const hay = [c.partner, c.referente, c.ruolo, c.tel1, c.tel2, c.email1, c.email2, c.pec, c.area, c.note, c.lista]
+          .filter(Boolean).join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      $("countLabel").textContent = `${filtered.length} contatti mostrati su ${allContacts.length}`;
+
+      $("contactsGrid").innerHTML = filtered.map(c => {
+        const isBlocked = (c.stato_fornitore || "").toUpperCase() === "BLOCCATO";
+        const isOk = (c.stato_fornitore || "").toUpperCase() === "APPROVATO";
+        const phone = c.tel1 || c.tel2 || c.tel3 || "";
+        const mail = c.email1 || c.email2 || c.pec || "";
+        const waNum = c.wa || (isMobileIT(phone) ? toWaNum(phone) : "");
+
+        return `
+          <article class="card ${isBlocked ? "is-blocked" : ""}">
+            <div class="card-top">
+              <div class="partner">${esc(c.partner)}</div>
+              <div class="badges">
+                ${isBlocked ? `<span class="badge badge-blocked">BLOCCATO</span>` : ""}
+                ${isOk ? `<span class="badge badge-ok">APPROVATO</span>` : ""}
+                ${c.lista ? `<span class="badge badge-cat">${esc(c.lista.replace("Network ", ""))}</span>` : ""}
+              </div>
+            </div>
+            ${(c.referente || c.ruolo) ? `<div class="meta">${esc(c.referente)}${c.referente && c.ruolo ? " • " : ""}${esc(c.ruolo)}</div>` : ""}
+            <div class="submeta">
+              ${phone ? `<div>Tel: ${esc(phone)}${c.tel2 ? " / " + esc(c.tel2) : ""}</div>` : ""}
+              ${mail ? `<div>Email: ${esc(mail)}${c.pec && c.pec !== mail ? " • PEC: " + esc(c.pec) : ""}</div>` : ""}
+              ${c.area ? `<div>Area: ${esc(c.area)}</div>` : ""}
+              ${c.note ? `<div>Note: ${esc(c.note)}</div>` : ""}
+            </div>
+            <div class="actions">
+              <a class="btn btn-call ${phone ? "" : "disabled"}" href="${phone ? cleanTelHref(phone) : "#"}">CHIAMA</a>
+              <a class="btn btn-wa ${waNum ? "" : "disabled"}" href="${waNum ? "https://wa.me/" + waNum : "#"}" target="_blank" rel="noopener">WHATSAPP</a>
+              <a class="btn btn-mail ${mail ? "" : "disabled"}" href="${mail ? "mailto:" + encodeURIComponent(mail) : "#"}">EMAIL</a>
+            </div>
+            <div class="card-foot">
+              <span>${c.updated ? "Agg: " + esc(c.updated) : ""}</span>
+              <button data-edit="${esc(c.id)}">Modifica</button>
+            </div>
+          </article>
+        `;
+      }).join("") || `<div style="text-align:center;color:var(--muted);padding:32px;">Nessun contatto trovato.</div>`;
+
+      $("contactsGrid").querySelectorAll("[data-edit]").forEach(btn => {
+        btn.addEventListener("click", () => openModal(allContacts.find(x => x.id === btn.dataset.edit)));
+      });
+    }
+
+    $("searchInput").addEventListener("input", render);
+
+    // Modal CRUD
+    function openModal(item = null) {
+      $("modalTitle").textContent = item ? "Modifica Contatto" : "Nuovo Contatto";
+      $("f_id").value = item ? item.id : "";
+      $("f_partner").value = item?.partner || "";
+      $("f_lista").value = item?.lista || "";
+      $("f_stato").value = item?.stato_fornitore || "";
+      $("f_referente").value = item?.referente || "";
+      $("f_ruolo").value = item?.ruolo || "";
+      $("f_tel1").value = item?.tel1 || "";
+      $("f_tel2").value = item?.tel2 || "";
+      $("f_email1").value = item?.email1 || "";
+      $("f_pec").value = item?.pec || "";
+      $("f_area").value = item?.area || "";
+      $("f_note").value = item?.note || "";
+      $("btnDelete").classList.toggle("hidden", !item);
+      $("modalBackdrop").classList.add("open");
+    }
+
+    const closeModal = () => $("modalBackdrop").classList.remove("open");
+    $("btnNew").addEventListener("click", () => openModal(null));
+    $("btnCancel").addEventListener("click", closeModal);
+
+    $("contactForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = $("f_id").value || ("c_" + Date.now());
+      const tel1 = $("f_tel1").value.trim();
+      const isMob = isMobileIT(tel1);
+      const data = {
+        partner: $("f_partner").value.trim(),
+        lista: $("f_lista").value.trim(),
+        stato_fornitore: $("f_stato").value,
+        referente: $("f_referente").value.trim(),
+        ruolo: $("f_ruolo").value.trim(),
+        tel1,
+        tel2: $("f_tel2").value.trim(),
+        email1: $("f_email1").value.trim(),
+        pec: $("f_pec").value.trim(),
+        wa: isMob ? toWaNum(tel1) : "",
+        is_mobile: isMob,
+        area: $("f_area").value.trim(),
+        note: $("f_note").value.trim(),
+        updated: new Date().toISOString().slice(0, 10)
+      };
+      await setDoc(doc(db, COL_NAME, id), data, { merge: true });
+      closeModal();
+    });
+
+    $("btnDelete").addEventListener("click", async () => {
+      const id = $("f_id").value;
+      if (!id || !confirm("Eliminare definitivamente questo contatto?")) return;
+      await deleteDoc(doc(db, COL_NAME, id));
+      closeModal();
+    });
+
+    // Export JSON
+    $("btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(allContacts, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `gmc_contacts_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    });
+
+    // Import JSON (writeBatch a blocchi da 400)
+    $("btnImport").addEventListener("click", () => $("importFile").click());
+    $("importFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const list = JSON.parse(await file.text());
+        if (!Array.isArray(list)) throw new Error("Il file deve contenere un array JSON.");
+        if (!confirm(`Importare/aggiornare ${list.length} contatti su Firestore?`)) return;
+        for (let i = 0; i < list.length; i += 400) {
+          const batch = writeBatch(db);
+          list.slice(i, i + 400).forEach((item, idx) => {
+            const docId = item.id || `c_${Date.now()}_${i + idx}`;
+            const { id, ...rest } = item;
+            batch.set(doc(db, COL_NAME, docId), rest, { merge: true });
+          });
+          await batch.commit();
+        }
+        alert(`Importazione completata: ${list.length} contatti salvati.`);
+      } catch (err) {
+        alert("Errore importazione: " + err.message);
+      } finally {
+        e.target.value = "";
+      }
+    });
+  </script>
+</body>
+</html>
