@@ -236,6 +236,29 @@
       background: #f59e0b;
       color: #111;
     }
+  
+    .cat-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .cat-check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .cat-check-item input {
+      margin: 0;
+      accent-color: #ee001f;
+    }
   </style>
 </head>
 <body>
@@ -297,16 +320,15 @@
         <div class="row-2">
           <div class="field">
             <label>Lista / Categoria</label>
-            <select id="f_lista">
-              <option value="">Altre / Non categorizzato</option>
-              <option value="Network ITA Security">ITA Security</option>
-              <option value="Network Global Security">Global Security</option>
-              <option value="Network SGT">SGT</option>
-              <option value="Network CPO/EPO">CPO/EPO</option>
-              <option value="Network Forniture [TEC]">Forniture [TEC]</option>
-              <option value="Network Investigation">Investigation</option>
-              <option value="Network Informazioni">Informazioni</option>
-            </select>
+            <div id="f_lista_group" class="cat-checks">
+              <label class="cat-check-item"><input type="checkbox" value="Network ITA Security"> ITA Security</label>
+              <label class="cat-check-item"><input type="checkbox" value="Network Global Security"> Global Security</label>
+              <label class="cat-check-item"><input type="checkbox" value="Network SGT"> SGT</label>
+              <label class="cat-check-item"><input type="checkbox" value="Network CPO/EPO"> CPO/EPO</label>
+              <label class="cat-check-item"><input type="checkbox" value="Network Forniture [TEC]"> Forniture [TEC]</label>
+              <label class="cat-check-item"><input type="checkbox" value="Network Investigation"> Investigation</label>
+              <label class="cat-check-item"><input type="checkbox" value="Network Informazioni"> Informazioni</label>
+            </div>
           </div>
           <div class="field">
             <label>Stato fornitore</label>
@@ -479,15 +501,22 @@
       });
     }
 
+    function getLists(c) {
+      if (!c || !c.lista) return [];
+      if (Array.isArray(c.lista)) return c.lista.filter(Boolean);
+      return String(c.lista).split(",").map(s => s.trim()).filter(Boolean);
+    }
+
     function render() {
       const q = $("searchInput").value.trim().toLowerCase();
       const knownCats = new Set(CATEGORIES.filter(c => c.id !== "ALL" && c.id !== "OTHER").map(c => c.id));
 
       const filtered = allContacts.filter(c => {
+        const lists = getLists(c);
         if (activeCat === "OTHER") {
-          if (knownCats.has(c.lista)) return false;
+          if (lists.some(l => knownCats.has(l))) return false;
         } else if (activeCat !== "ALL") {
-          if (c.lista !== activeCat) return false;
+          if (!lists.includes(activeCat)) return false;
         }
         if (!q) return true;
         const hay = [c.partner, c.referente, c.ruolo, c.tel1, c.tel2, c.email1, c.email2, c.pec, c.area, c.note, c.lista]
@@ -513,7 +542,7 @@
                 ${isBlocked ? `<span class="badge badge-blocked">BLOCCATO</span>` : ""}
                 ${isOk ? `<span class="badge badge-ok">APPROVATO</span>` : ""}
               ${isVal ? `<span class="badge badge-val">IN VALUTAZIONE</span>` : ""}
-                ${c.lista ? `<span class="badge badge-cat">${esc(c.lista.replace("Network ", ""))}</span>` : ""}
+                ${getLists(c).map(l => `<span class="badge badge-cat">${esc(l.replace("Network ", ""))}</span>`).join("")}
               </div>
             </div>
             ${(c.referente || c.ruolo) ? `<div class="meta">${esc(c.referente)}${c.referente && c.ruolo ? " • " : ""}${esc(c.ruolo)}</div>` : ""}
@@ -548,7 +577,10 @@
       $("modalTitle").textContent = item ? "Modifica Contatto" : "Nuovo Contatto";
       $("f_id").value = item ? item.id : "";
       $("f_partner").value = item?.partner || "";
-      $("f_lista").value = item?.lista || "";
+      const currentLists = getLists(item);
+      document.querySelectorAll("#f_lista_group input[type=checkbox]").forEach(cb => {
+        cb.checked = currentLists.includes(cb.value);
+      });
       $("f_stato").value = item?.stato_fornitore || "";
       $("f_referente").value = item?.referente || "";
       $("f_ruolo").value = item?.ruolo || "";
@@ -573,7 +605,7 @@
       const isMob = isMobileIT(tel1);
       const data = {
         partner: $("f_partner").value.trim(),
-        lista: $("f_lista").value.trim(),
+        lista: Array.from(document.querySelectorAll("#f_lista_group input[type=checkbox]:checked")).map(cb => cb.value),
         stato_fornitore: $("f_stato").value,
         referente: $("f_referente").value.trim(),
         ruolo: $("f_ruolo").value.trim(),
