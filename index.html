@@ -227,6 +227,15 @@
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .hidden { display: none !important; }
+  
+    .card.is-val {
+      border-left: 4px solid #f59e0b !important;
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .badge-val {
+      background: #f59e0b;
+      color: #111;
+    }
   </style>
 </head>
 <body>
@@ -295,6 +304,7 @@
             <select id="f_stato">
               <option value="">Non impostato</option>
               <option value="APPROVATO">APPROVATO</option>
+              <option value="IN VALUTAZIONE">IN VALUTAZIONE (evidenziato in giallo)</option>
               <option value="BLOCCATO">BLOCCATO (evidenziato in rosso)</option>
             </select>
           </div>
@@ -479,17 +489,19 @@
       $("contactsGrid").innerHTML = filtered.map(c => {
         const isBlocked = (c.stato_fornitore || "").toUpperCase() === "BLOCCATO";
         const isOk = (c.stato_fornitore || "").toUpperCase() === "APPROVATO";
+        const isVal = (c.stato_fornitore || "").toUpperCase() === "IN VALUTAZIONE";
         const phone = c.tel1 || c.tel2 || c.tel3 || "";
         const mail = c.email1 || c.email2 || c.pec || "";
         const waNum = c.wa || (isMobileIT(phone) ? toWaNum(phone) : "");
 
         return `
-          <article class="card ${isBlocked ? "is-blocked" : ""}">
+          <article class="card ${isBlocked ? "is-blocked" : (isVal ? "is-val" : "")}">
             <div class="card-top">
               <div class="partner">${esc(c.partner)}</div>
               <div class="badges">
                 ${isBlocked ? `<span class="badge badge-blocked">BLOCCATO</span>` : ""}
                 ${isOk ? `<span class="badge badge-ok">APPROVATO</span>` : ""}
+              ${isVal ? `<span class="badge badge-val">IN VALUTAZIONE</span>` : ""}
                 ${c.lista ? `<span class="badge badge-cat">${esc(c.lista.replace("Network ", ""))}</span>` : ""}
               </div>
             </div>
